@@ -6,4 +6,9 @@ set(CMAKE_CXX_STANDARD 26)
 add_executable(regexEngine main.cpp
         lexer.hpp
         token.hpp
-        tokenType.hpp)
+        tokenType.hpp
+        parser.hpp
+        nodeTypes.hpp
+        node.hpp
+        nodeFwd.hpp
+        lexer.cpp)
