@@ -6,7 +6,7 @@ namespace RegexEngine {
 
     struct DotNode{};
 
-    struct CharacterNode {
+    struct LiteralNode {
         char character {};
     };
 

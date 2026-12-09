@@ -5,7 +5,8 @@ namespace RegexEngine {
 
     struct Node {
         using NodeType = std::variant<
-            DotNode, CharacterNode, AnyDigitNode, AnyWhiteSpaceNode, AnyWordCharNode, BracketNode >;
+            DotNode, LiteralNode, AnyDigitNode, AnyWhiteSpaceNode, AnyWordCharNode,
+            CharacterClassNode, StarNode, PlusNode, QuestionNode, ConcatNode >;
 
         NodeType value{};
     };
