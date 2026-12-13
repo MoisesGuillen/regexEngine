@@ -16,7 +16,7 @@ namespace RegexEngine {
 
     struct AnyWordCharNode {};
 
-    struct BracketNode {
+    struct CharacterClassNode {
         std::unordered_set<char> matches{};
     };
 

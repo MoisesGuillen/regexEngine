@@ -11,4 +11,6 @@ add_executable(regexEngine main.cpp
         nodeTypes.hpp
         node.hpp
         nodeFwd.hpp
-        lexer.cpp)
+        lexer.cpp
+        parser.cpp
+        matcher.hpp)
