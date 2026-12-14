@@ -1,77 +1,31 @@
 // REGEX Engine
 // Moises Guillen
-// 10:10 PM - 12/12/26
-#include "lexer.hpp"
-#include "parser.hpp"
-#include "node.hpp"
+// 3:33 PM - 12/14/26
 #include <iostream>
-#include <string>
-#include <variant>
-
-namespace RegexEngine {
-
-    std::string to_string( const Node& node);
-
-    struct Printer {
-        std::string operator()(const DotNode&) const { return "Dot"; }
-        std::string operator()(const AnyDigitNode&) const { return "Digit"; }
-        std::string operator()(const AnyWhiteSpaceNode&) const { return "Space"; }
-        std::string operator()(const AnyWordCharNode&) const { return "Word"; }
-
-        std::string operator()(const LiteralNode& n) const {
-            return std::string("Lit(") + n.character + ")";
-        }
-
-        std::string operator()( const CharacterClassNode& n) const {
-            std::string out = "Class[";
-            for ( char c : n.matches ) out += c;
-            return out + "]";
-        }
-
-        std::string operator()(const StarNode& n) const { return "Star(" + to_string(*n.child) + ")"; }
-        std::string operator()(const PlusNode& n) const { return "Plus(" + to_string(*n.child) + ")"; }
-        std::string operator()(const QuestionNode& n) const { return "Opt(" + to_string(*n.child) + ")"; }
-
-        std::string operator()( const ConcatNode& n) const {
-            return "Concat(" + to_string(*n.left) + ", " + to_string(*n.right) + ")";
-        }
-    };
-
-    std::string to_string(const Node &node) {
-        return std::visit(Printer{}, node.value);
-    }
-}
+#include <string_view>
+#include "lexer.hpp"
+#include "matcher.hpp"
+#include "parser.hpp"
 
 int main(int argc, char *argv[]) {
+    
+    // Tip : Edit `pattern` and the strings in `for (...)`
+    // to test your own regex and inputs :D
 
-    const char* tests[] = {
-        "(ab)+\\d", "a*b?", "[abc]+", "a|b",                     // should parse
-         "" // , "()", "a**", "*a", "(ab", "ab)", "[]", "[ab",         // should throw
-    };
+    std::string_view pattern{ "[cde](ab)+\\d" };
 
-    for (const char* regex : tests) {
-        std::cout << "\"" << regex << "\" -> ";
-        try {
-            RegexEngine::Lexer lexer{ regex };
-            RegexEngine::Parser parser{ lexer.tokenize() };
-            auto ast{ parser.parse() };
-            std::cout << RegexEngine::to_string(*ast) << '\n';
-        } catch ( const std::exception& e) {
-            std::cout << "THROWS: " << e.what() << "\n";
-        }
+    RegexEngine::Lexer lexer { pattern };
 
+    RegexEngine::Parser parser { lexer.tokenize() };
+
+    auto ast { parser.parse() };
+    RegexEngine::Matcher matcher {};
+
+    for (std::string_view text : { "cabab2", "cabab" }) {
+        std::cout << pattern << "  vs  " << text << "  ->  "
+            << std::boolalpha << matcher.match(*ast, text) << "\n" ;
     }
 
     return {};
 }
-
-
-
-
-
-
-
-
-
-
 

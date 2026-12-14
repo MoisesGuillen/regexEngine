@@ -20,7 +20,7 @@ namespace RegexEngine {
 
             return is_at_end();
         }
-
+    private:
         bool match_node(const Node& node) {
             return std::visit([this]( const auto& current) {
                 return match_specific(current);
@@ -29,7 +29,6 @@ namespace RegexEngine {
             node.value);
         }
 
-    private:
         bool match_specific(const DotNode& node) {
             if (is_at_end())
                 return false;
@@ -45,48 +44,86 @@ namespace RegexEngine {
             return true;
         }
         bool match_specific(const AnyDigitNode& node) {
-            if (is_at_end() || !std::isdigit( current() ))
+            if (is_at_end() || !std::isdigit( static_cast<unsigned char>(current())))
                 return false;
 
             advance();
             return true;
         }
         bool match_specific(const AnyWhiteSpaceNode& node) {
-            if (is_at_end() || !std::isspace( current() ))
+            if (is_at_end() || !std::isspace(static_cast<unsigned char> (current() )))
                 return false;
 
             advance();
             return true;
         }
         bool match_specific(const AnyWordCharNode& node) {
-            if (is_at_end() || !std::isalpha( current()) || current() != '_')
+
+            if (is_at_end())
+                return false;
+
+            unsigned char ch = static_cast<unsigned char>(current());
+
+            if ( !(std::isalnum(ch) || ch == '_'))
                 return false;
 
             advance();
             return true;
         }
         bool match_specific(const CharacterClassNode& node) {
-            if (is_at_end() || node.matches.contains(current()))
+            if (is_at_end() || !node.matches.contains(current()))
                 return false;
 
             advance();
             return true;
         }
         bool match_specific(const StarNode& node) {
-            if (is_at_end())
-                return false;
+            while (try_match_repetitions(*node.child)) { }
+            return true;
         }
         bool match_specific(const PlusNode& node) {
-            if (is_at_end())
+            if (!try_match_repetitions(*node.child))
                 return false;
+
+            while (try_match_repetitions(*node.child)) { }
+                return true;
         }
         bool match_specific(const QuestionNode& node) {
-            if (is_at_end())
-                return false;
+            try_match_repetitions(*node.child);
+            return true;
+
         }
+
         bool match_specific(const ConcatNode& node) {
-            if (is_at_end())
+
+            size_t start { m_pos };
+
+            if (!match_node(*node.left)) {
+                m_pos = start;
                 return false;
+            }
+
+            if (!match_node(*node.right)) {
+                m_pos = start;
+                return false;
+            }
+
+            return true;
+
+        }
+
+        bool try_match_repetitions(const Node& child) {
+            size_t start { m_pos };
+
+            if (!match_node(child)) {
+                m_pos = start;
+                return false;
+            }
+
+            if (m_pos == start)
+                return false;
+
+            return true;
         }
 
     private:
