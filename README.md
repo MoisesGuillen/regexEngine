@@ -1,14 +1,14 @@
-# regexEngine (V1) ⚙️ 🔤
+## 🟨 regexEngine (V1) ⚙️ 🔤
 
 a regex engine built from scratch in C++, following the lexer → parser → matcher pipeline used in compilers & interpreters.
 
 **Status: WIP.** Lexer and parser are DONE. Matcher works for most patterns, but has no backtracking yet.
 
-## Why?
+## 🟨 Why?
 
 Built 2 understand how regex works under the hood instead of treating `std::regex` as a black box, and to get hands-on with recursive descent parsing, AST construction, and the visitor pattern.
 
-## ArchiTecture
+## 🟨 ArchiTecture
 
 ```
 Raw regex string → Lexer → Tokens → Parser → AST → Matcher → Match result
@@ -47,7 +47,7 @@ Walks the AST with `std::visit` and matches it against an input string.
 - Known bug: quantifiers are greedy and can't give characters back, so `a*a` on `"aaa"` returns `false` (should be `true`)
 - Next: rewrite with continuations so quantifiers can backtrack
 
-## Not supported yet
+## 🟪 Not supported yet
 - Alternation (`|`)
 - Ranges and negation in classes (`[a-z]`, `[^a]`)
 - `\d` `\s` `\w` inside `[]`
