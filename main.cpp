@@ -1,6 +1,6 @@
 // REGEX Engine
 // Moises Guillen
-// 3:33 PM - 12/14/26
+// 11:11 PM - 12/18/26
 #include <iostream>
 #include <string_view>
 #include "lexer.hpp"
@@ -12,7 +12,8 @@ int main(int argc, char *argv[]) {
     // Tip : Edit `pattern` and the strings in `for (...)`
     // to test your own regex and inputs :D
 
-    std::string_view pattern{ "[cde](ab)+\\d" };
+    //std::string_view pattern{ "[cde](ab)+\\d" };
+    std::string_view pattern{ "(a*)*b" };
 
     RegexEngine::Lexer lexer { pattern };
 
@@ -21,10 +22,11 @@ int main(int argc, char *argv[]) {
     auto ast { parser.parse() };
     RegexEngine::Matcher matcher {};
 
-    for (std::string_view text : { "cabab2", "cabab" }) {
+    for (std::string_view text : { "aaac" }) {
         std::cout << pattern << "  vs  " << text << "  ->  "
             << std::boolalpha << matcher.match(*ast, text) << "\n" ;
     }
+
 
     return {};
 }
