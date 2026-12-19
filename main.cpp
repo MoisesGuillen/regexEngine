@@ -1,6 +1,6 @@
 // REGEX Engine
 // Moises Guillen
-// 11:11 PM - 12/18/26
+// 11:11 AM - 12/18/26
 #include <iostream>
 #include <string_view>
 #include "lexer.hpp"
