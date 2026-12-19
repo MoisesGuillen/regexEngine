@@ -1,20 +1,20 @@
-# regexEngine (V1) ⚙️ 🔤
+# regexEngine ⚙️ 🔤
 
-a regex engine built from scratch in C++, following the lexer → parser → matcher pipeline used in compilers & interpreters.
+A regex engine built from scratch in C++, following the lexer → parser → matcher pipeline used in compilers and interpreters.
 
-**Status: WIP.** Lexer and parser are DONE. Matcher works for most patterns, but has no backtracking yet.
+**Status: V1 complete.** Lexer, parser, and backtracking matcher all work.
 
 ## Why?
 
-Built 2 understand how regex works under the hood instead of treating `std::regex` as a black box, and to get hands-on with recursive descent parsing, AST construction, and the visitor pattern.
+Built to understand how regex works under the hood instead of treating `std::regex` as a black box, and to get hands-on with recursive descent parsing, AST construction, and the visitor pattern.
 
-## ArchiTecture
+## Architecture
 
 ```
 Raw regex string → Lexer → Tokens → Parser → AST → Matcher → Match result
 ```
 
-### 1. Lexer (`lexer.hpp` / `lexer.cpp`) — ✅ Done
+### 1. Lexer (`lexer.hpp` / `lexer.cpp`)
 Converts a raw regex string into a `std::vector<Token>`.
 
 | Symbol | Token |
@@ -26,9 +26,9 @@ Converts a raw regex string into a `std::vector<Token>`.
 | `\d` `\s` `\w` | `AnyDigit` / `AnyWhitespace` / `AnyWordChar` |
 | any other char | `Literal` |
 
-Ends every token stream with an `End` sentinel token.
+Every token stream ends with an `End` sentinel token.
 
-### 2. Parser (`parser.hpp` / `parser.cpp`) — ✅ Done
+### 2. Parser (`parser.hpp` / `parser.cpp`)
 Recursive descent parser that turns tokens into an AST.
 
 ```
@@ -40,14 +40,16 @@ atom          := Literal | . | \d | \s | \w | '(' concatenation ')' | '[' litera
 - AST nodes (`nodeTypes.hpp`) are stored in a `std::variant` (`node.hpp`)
 - Throws on unbalanced `(` `)`, unclosed or empty `[]`, stray quantifiers (`*a`, `a**`), and empty patterns
 
-### 3. Matcher (`matcher.hpp`) — 🔧 IN PROGRESS
+### 3. Matcher (`matcher.hpp`)
 Walks the AST with `std::visit` and matches it against an input string.
 
-- Works: literals, `.`, `\d`, `\s`, `\w`, `[...]`, `*`, `+`, `?`, grouping, concatenation
-- Known bug: quantifiers are greedy and can't give characters back, so `a*a` on `"aaa"` returns `false` (should be `true`)
-- Next: rewrite with continuations so quantifiers can backtrack
+- Uses continuation-passing: each node receives a position and a callback ("does the rest of the pattern match from here?")
+- Quantifiers (`*`, `+`, `?`) are greedy but backtrack, so `a*a` matches `"aa"`
+- Guards against infinite loops on empty matches, e.g. `(a*)*b`
+- Recursion depth grows with input length, so very long inputs can overflow the stack
 
 ## Not supported yet
+
 - Alternation (`|`)
 - Ranges and negation in classes (`[a-z]`, `[^a]`)
 - `\d` `\s` `\w` inside `[]`
@@ -81,4 +83,4 @@ cmake -B build && cmake --build build
 
 Moises Guillen
 
-## Date: Dec 14th, 2026
+## Date: Dec 18th, 2026
